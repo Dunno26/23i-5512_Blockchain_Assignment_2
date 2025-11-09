@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Event Ticket Registry | Blockchain dApp</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Roboto+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a1a;
+      --card: #12122b;
+      --accent: #00ff88;
+      --accent-glow: #00ff8833;
+      --text: #e0e0ff;
+      --text-muted: #a0a0cc;
+      --border: #333355;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Roboto Mono', monospace;
+      min-height: 100vh;
+      padding: 20px;
+      background-image: 
+        radial-gradient(circle at 20% 80%, #1a1a3a 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, #1a0033 0%, transparent 50%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+      letter-spacing: 2px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,255,136,0.15);
+      border-color: var(--accent);
+    }
+
+    .card h2 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #1a1a2e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: white;
+      font-family: 'Roboto Mono', monospace;
+      transition: all 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px; /* ← FIXED: was "padding:: none;" */
+      margin-top: 16px;
+      background: linear-gradient(135deg, #00ff88, #00cc66);
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,255,136,0.3);
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,255,136,0.4);
+    }
+    button:disabled {
+      background: #333;
+      color: #666;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.3);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      min-height: 50px;
+      word-break: break-all;
+      color: #ccffdd;
+    }
+
+    .stats-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 30px 0;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+      font-family: 'Orbitron', sans-serif;
+    }
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .footer code {
+      background: #1a1a2e;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--accent);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>EVENT TICKET REGISTRY</h1>
+    <p class="subtitle">Decentralized Ticketing on Sepolia Testnet</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- Wallet Connect -->
+    <div class="card">
+      <h2>Connect Wallet</h2>
+      <button id="connectBtn">CONNECT METAMASK</button>
+      <div id="account" class="result">Not connected</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card">
+      <h2>Ticket Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="totalCount">0</div>
+          <div class="stat-label">Total Booked</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Book Ticket -->
+    <div class="card">
+      <h2>Book New Ticket</h2>
+      <label>Ticket ID</label>
+      <input type="number" id="ticketIdWrite" placeholder="e.g., 5001" />
+
+      <label>Event Name</label>
+      <input type="text" id="eventName" placeholder="e.g., Web3 Conference 2025" />
+
+      <label>Holder Name</label>
+      <input type="text" id="holderName" placeholder="e.g., Sara Ahmed" />
+
+      <label>Seat Number (1–1000)</label>
+      <input type="number" id="seatNumber" min="1" max="1000" placeholder="e.g., 128" />
+
+      <button id="bookBtn" disabled>BOOK TICKET</button>
+      <div id="txResult" class="result"></div>
+    </div>
+
+    <!-- View Ticket -->
+    <div class="card">
+      <h2>View Ticket</h2>
+      <label>Ticket ID</label>
+      <input type="number" id="ticketIdRead" placeholder="e.g., 5001" />
+      <button id="getBtn" disabled>FETCH TICKET</button>
+      <div id="readResult" class="result"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <p><strong>Contract:</strong> <code>0xD35318A51Ff56a7D6e8ddCc4045d8f52336B008f</code></p>
+    <p><a href="https://sepolia.etherscan.io/address/0xD35318A51Ff56a7D6e8ddCc4045d8f52336B008f" target="_blank">
+      View on Sepolia Etherscan
+    </a></p>
+    <p>Built for MG3012 - Fall 2025</p>
+  </div>
+
+  <!-- ethers.js -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+
+  <script>
+    const CONTRACT_ADDRESS = "0xD35318A51Ff56a7D6e8ddCc4045d8f52336B008f";
+    const ABI = [
+      { "inputs": [ { "internalType": "uint256", "name": "ticketId", "type": "uint256" }, { "internalType": "string", "name": "eventName", "type": "string" }, { "internalType": "string", "name": "holderName", "type": "string" }, { "internalType": "uint256", "name": "seatNumber", "type": "uint256" } ], "name": "bookTicket", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+      { "anonymous": false, "inputs": [ { "indexed": true, "internalType": "uint256", "name": "ticketId", "type": "uint256" }, { "indexed": false, "internalType": "string", "name": "eventName", "type": "string" }, { "indexed": false, "internalType": "string", "name": "holderName", "type": "string" }, { "indexed": false, "internalType": "uint256", "name": "seatNumber", "type": "uint256" } ], "name": "TicketBooked", "type": "event" },
+      { "inputs": [ { "internalType": "uint256", "name": "ticketId", "type": "uint256" } ], "name": "getTicket", "outputs": [ { "internalType": "string", "name": "", "type": "string" }, { "internalType": "string", "name": "", "type": "string" }, { "internalType": "uint256", "name": "", "type": "uint256" } ], "stateMutability": "view", "type": "function" },
+      { "inputs": [], "name": "getTotalBooked", "outputs": [ { "internalType": "uint256", "name": "", "type": "uint256" } ], "stateMutability": "view", "type": "function" },
+      { "inputs": [ { "internalType": "uint256", "name": "ticketId", "type": "uint256" } ], "name": "isTicketBooked", "outputs": [ { "internalType": "bool", "name": "", "type": "bool" } ], "stateMutability": "view", "type": "function" }
+    ];
+
+    const connectBtn = document.getElementById("connectBtn");
+    const accountDisplay = document.getElementById("account");
+    const bookBtn = document.getElementById("bookBtn");
+    const getBtn = document.getElementById("getBtn");
+    const txResult = document.getElementById("txResult");
+    const readResult = document.getElementById("readResult");
+    const totalCount = document.getElementById("totalCount");
+
+    let provider, signer, contract, account;
+
+    connectBtn.onclick = async () => {
+      if (!window.ethereum) return alert("MetaMask required!");
+
+      try {
+        await window.ethereum.request({ method: "eth_requestAccounts" });
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        signer = provider.getSigner();
+        account = await signer.getAddress();
+        contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+
+        accountDisplay.innerHTML = `Connected: <code>${account.slice(0,8)}...${account.slice(-6)}</code>`;
+        connectBtn.disabled = true;
+        connectBtn.innerText = "CONNECTED";
+        connectBtn.style.background = "#00cc66";
+
+        bookBtn.disabled = false;
+        getBtn.disabled = false;
+        loadTotal();
+      } catch (err) {
+        accountDisplay.innerHTML = `Error: ${err.message}`;
+      }
+    };
+
+    bookBtn.onclick = async () => {
+      const id = document.getElementById("ticketIdWrite").value;
+      const event = document.getElementById("eventName").value;
+      const holder = document.getElementById("holderName").value;
+      const seat = document.getElementById("seatNumber").value;
+
+      if (!id || !event || !holder || !seat) return txResult.innerHTML = "Fill all fields!";
+      if (seat < 1 || seat > 1000) return txResult.innerHTML = "Seat: 1–1000 only!";
+
+      txResult.innerHTML = "Booking...";
+      try {
+        const tx = await contract.bookTicket(id, event, holder, parseInt(seat));
+        txResult.innerHTML = `Sent! <a href="https://sepolia.etherscan.io/tx/${tx.hash}" target="_blank">View Tx</a>`;
+        await tx.wait();
+        txResult.innerHTML += "<br>BOOKED!";
+        loadTotal();
+      } catch (err) {
+        txResult.innerHTML = `Failed: ${err.message.split('(')[0]}`;
+      }
+    };
+
+    getBtn.onclick = async () => {
+      const id = document.getElementById("ticketIdRead").value;
+      if (!id) return readResult.innerHTML = "Enter ID!";
+
+      try {
+        const booked = await contract.isTicketBooked(id);
+        if (!booked) return readResult.innerHTML = `ID ${id} not booked.`;
+
+        const [event, holder, seat] = await contract.getTicket(id);
+        readResult.innerHTML = `
+          <strong>ID ${id}</strong><br>
+          Event: <strong>${event}</strong><br>
+          Holder: <strong>${holder}</strong><br>
+          Seat: <strong>${seat}</strong>
+        `;
+      } catch (err) {
+        readResult.innerHTML = `Error: ${err.message}`;
+      }
+    };
+
+    async function loadTotal() {
+      if (!contract) return;
+      try {
+        const total = await contract.getTotalBooked();
+        totalCount.innerText = total.toString();
+      } catch {
+        totalCount.innerText = "?";
+      }
+    }
+  </script>
+</body>
+</html>
